@@ -34,6 +34,14 @@ describe('AyatResource', () => {
     await expect(client.ayat.getById(7000)).rejects.toBeInstanceOf(ValidationError);
   });
 
+  it('rejects nonexistent verses before requesting Quran text or tafsir', async () => {
+    const { client, fetchMock } = mockClient(ok({}));
+    await expect(client.ayat.getBySurah(1, 8)).rejects.toBeInstanceOf(ValidationError);
+    await expect(client.tafsir.forAya('saadi', 114, 7)).rejects.toBeInstanceOf(ValidationError);
+    await expect(client.tafsir.forSurah('muyassar', 108, { aya: 4 })).rejects.toBeInstanceOf(ValidationError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('getBySurah() validates surah and rejects aya > 286', async () => {
     const { client, fetchMock } = mockClient(ok({ surahNumber: 2, surahName: 'Al-Baqarah', aya: {} }));
     await client.ayat.getBySurah(2, 255);

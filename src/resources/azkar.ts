@@ -3,10 +3,6 @@ import type { AzkarCategory, AzkarCategorySummary, AzkarSearchHit, AzkarSearchRe
 import { ensureLimit, ensureNonEmptyString } from '../validation.js';
 import { BaseResource } from './base.js';
 
-interface AzkarCategoriesEnvelope {
-  categories: AzkarCategorySummary[];
-}
-
 export interface AzkarSearchOptions {
   /** Maximum number of matches to return. 1 ≤ limit ≤ 200 (defaults to 50 server-side). */
   limit?: number;
@@ -26,8 +22,7 @@ export interface AzkarSearchOptions {
 export class AzkarResource extends BaseResource {
   /** `GET /azkar` — list every category with item counts. */
   async listCategories(request: BonyanRequestOptions = {}): Promise<AzkarCategorySummary[]> {
-    const data = await this.http.get<AzkarCategoriesEnvelope>('/azkar', request);
-    return data.categories;
+    return this.http.list<AzkarCategorySummary>('/azkar', 'categories', request);
   }
 
   /** `GET /azkar/:category` — fetch every zikr in a category. */

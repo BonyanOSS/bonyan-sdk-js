@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationError } from '../src/index.js';
 import {
-  ensureAyaNumber,
+  ensureVerse,
   ensureDate,
   ensureHadithRange,
   ensureLatitude,
@@ -22,11 +22,15 @@ describe('validation', () => {
     expect(() => ensureSurahNumber(1.5)).toThrow(ValidationError);
   });
 
-  it('ensureAyaNumber accepts 1..286 (max ayat in any single surah)', () => {
-    expect(() => ensureAyaNumber(1)).not.toThrow();
-    expect(() => ensureAyaNumber(286)).not.toThrow();
-    expect(() => ensureAyaNumber(287)).toThrow(ValidationError);
-    expect(() => ensureAyaNumber(0)).toThrow(ValidationError);
+  it.each([
+    [1, 7],
+    [2, 286],
+    [108, 3],
+    [114, 6],
+  ])('checks verse bounds in surah %i', (surah, last) => {
+    expect(() => ensureVerse(surah, last)).not.toThrow();
+    expect(() => ensureVerse(surah, last + 1)).toThrow(ValidationError);
+    expect(() => ensureVerse(surah, 0)).toThrow(ValidationError);
   });
 
   it('ensurePositiveInteger rejects 0 and negatives', () => {

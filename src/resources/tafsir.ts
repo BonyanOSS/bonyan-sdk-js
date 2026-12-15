@@ -1,6 +1,6 @@
 import type { BonyanRequestOptions } from '../http.js';
 import type { TafsirEdition, TafsirItem } from '../types.js';
-import { ensureAyaNumber, ensureTafsirEdition, ensureSurahNumber } from '../validation.js';
+import { ensureVerse, ensureTafsirEdition, ensureSurahNumber } from '../validation.js';
 import { BaseResource } from './base.js';
 
 export interface TafsirSurahOptions {
@@ -32,9 +32,8 @@ export class TafsirResource extends BaseResource {
     request: BonyanRequestOptions = {},
   ): Promise<TafsirItem[]> {
     ensureTafsirEdition(edition);
-    ensureSurahNumber(surah);
-
-    if (options.aya !== undefined) ensureAyaNumber(options.aya);
+    if (options.aya === undefined) ensureSurahNumber(surah);
+    else ensureVerse(surah, options.aya);
 
     return this.http.get<TafsirItem[]>(`/tafsir/${encodeURIComponent(edition)}/${surah}`, {
       ...request,
@@ -50,8 +49,7 @@ export class TafsirResource extends BaseResource {
     request: BonyanRequestOptions = {},
   ): Promise<TafsirItem> {
     ensureTafsirEdition(edition);
-    ensureSurahNumber(surah);
-    ensureAyaNumber(aya);
+    ensureVerse(surah, aya);
     return this.http.get<TafsirItem>(`/tafsir/${encodeURIComponent(edition)}/${surah}/${aya}`, request);
   }
 }

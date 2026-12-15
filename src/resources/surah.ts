@@ -3,10 +3,6 @@ import type { Surah } from '../types.js';
 import { ensureNonEmptyString, ensureSurahNumber } from '../validation.js';
 import { BaseResource } from './base.js';
 
-interface SurahListEnvelope {
-  surah: Surah[];
-}
-
 /**
  * Endpoints under `/surah` — the 114 chapters of the Quran.
  *
@@ -20,8 +16,7 @@ interface SurahListEnvelope {
 export class SurahResource extends BaseResource {
   /** `GET /surah` — returns the full list of surahs. */
   async list(request: BonyanRequestOptions = {}): Promise<Surah[]> {
-    const data = await this.http.get<SurahListEnvelope>('/surah', request);
-    return data.surah;
+    return this.http.list<Surah>('/surah', 'surah', request);
   }
 
   /** `GET /surah/:id` — fetch a surah by its number (1-114). */

@@ -3,10 +3,6 @@ import type { Reciter, ReciterAudio } from '../types.js';
 import { ensureNonEmptyString, ensurePositiveInteger, ensureSurahNumber } from '../validation.js';
 import { BaseResource } from './base.js';
 
-interface RecitersListEnvelope {
-  reciters: Reciter[];
-}
-
 export interface ReciterAudioOptions {
   /** Recording ID from the reciter's moshaf catalogue. Omitted prefers a covering Hafs murattal recording, then another covering recording. */
   moshaf?: number;
@@ -26,8 +22,7 @@ export interface ReciterAudioOptions {
 export class RecitersResource extends BaseResource {
   /** `GET /reciters` — returns every reciter known to the API. */
   async list(request: BonyanRequestOptions = {}): Promise<Reciter[]> {
-    const data = await this.http.get<RecitersListEnvelope>('/reciters', request);
-    return data.reciters;
+    return this.http.list<Reciter>('/reciters', 'reciters', request);
   }
 
   /** `GET /reciters/:id` — fetch a single reciter by numeric id. */
