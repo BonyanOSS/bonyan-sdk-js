@@ -93,6 +93,17 @@ export class HttpClient {
     );
   }
 
+  async list<T>(path: string, field: string, options: BonyanRequestInit): Promise<T[]> {
+    const data = await this.get<Record<string, unknown>>(path, options);
+    const items = data[field];
+
+    if (!Array.isArray(items)) {
+      throw new BonyanRequestError(`Expected an array in data.${field}`, data);
+    }
+
+    return items as T[];
+  }
+
   /** Performs a GET and returns the parsed body **as-is**, without unwrapping. */
   async raw<T = unknown>(path: string, options: BonyanRequestInit = {}): Promise<T> {
     return this.request<T>(path, options);
@@ -154,6 +165,7 @@ export class HttpClient {
     try {
       const response = await this.fetchFn(url, {
         method: 'GET',
+        redirect: 'error',
         headers: mergeHeaders(this.headers, options.headers),
         signal: merged.signal,
       });
@@ -255,7 +267,8 @@ function isEnvelope(value: unknown): value is BonyanSuccessBody<unknown> {
     value !== null &&
     'success' in value &&
     value.success === true &&
-    'data' in value
+    'data' in value &&
+    value.data != null
   );
 }
 

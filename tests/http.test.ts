@@ -4,6 +4,13 @@ import type { BonyanFetch } from '../src/types.js';
 import { TEST_BASE_URL, fail, jsonResponse, ok } from './helpers.js';
 
 describe('HttpClient', () => {
+  it.each([null, {}, { surah: 'invalid' }])('rejects malformed list data %j', async (data) => {
+    const fetch = vi.fn<BonyanFetch>(async () => ok(data));
+    const client = new BonyanClient({ fetch });
+    await expect(client.surah.list()).rejects.toBeInstanceOf(BonyanRequestError);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('retries on 5xx with exponential backoff then succeeds', async () => {
     const responses = [
       () => fail(500, 'boom', 'INTERNAL_SERVER_ERROR'),
@@ -82,6 +89,7 @@ describe('HttpClient', () => {
     const headers = new Headers(init?.headers);
     expect(headers.get('Accept')).toBe('application/json');
     expect(headers.get('X-Custom')).toBe('yes');
+    expect(init?.redirect).toBe('error');
   });
 
   it('lets client headers override defaults regardless of casing', async () => {

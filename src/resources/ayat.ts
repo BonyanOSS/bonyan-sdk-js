@@ -2,17 +2,12 @@ import type { BonyanRequestOptions } from '../http.js';
 import type { AyaWithSurah, AyatSearchResult, SurahWithAyat } from '../types.js';
 import {
   TOTAL_AYAT,
-  ensureAyaNumber,
+  ensureVerse,
   ensureIntegerInRange,
   ensureLimit,
   ensureNonEmptyString,
-  ensureSurahNumber,
 } from '../validation.js';
 import { BaseResource } from './base.js';
-
-interface AyatListEnvelope {
-  surahs: SurahWithAyat[];
-}
 
 export interface AyatSearchOptions {
   /** Maximum number of matches to return. 1 ≤ limit ≤ 500 (defaults to 50 server-side). */
@@ -34,8 +29,7 @@ export interface AyatSearchOptions {
 export class AyatResource extends BaseResource {
   /** `GET /ayat` — returns all 114 surahs with their full ayat. (Heavy response.) */
   async list(request: BonyanRequestOptions = {}): Promise<SurahWithAyat[]> {
-    const data = await this.http.get<AyatListEnvelope>('/ayat', request);
-    return data.surahs;
+    return this.http.list<SurahWithAyat>('/ayat', 'surahs', request);
   }
 
   /** `GET /ayat/:id` — fetch an aya by its global number (1-6236). */
@@ -46,8 +40,7 @@ export class AyatResource extends BaseResource {
 
   /** `GET /ayat/:surah/aya/:aya` — fetch an aya by surah number and verse number. */
   async getBySurah(surah: number, aya: number, request: BonyanRequestOptions = {}): Promise<AyaWithSurah> {
-    ensureSurahNumber(surah);
-    ensureAyaNumber(aya);
+    ensureVerse(surah, aya);
     return this.http.get<AyaWithSurah>(`/ayat/${surah}/aya/${aya}`, request);
   }
 

@@ -1,11 +1,11 @@
 # @bonyanoss/bonyan-api
 
-JavaScript and TypeScript SDK for [Bonyan API](https://github.com/BonyanOSS/Bonyan-API). Version 2.0.1 supports API `2.1.1` and OpenAPI contract `3.0.0`.
+JavaScript and TypeScript SDK for [Bonyan API](https://github.com/BonyanOSS/Bonyan-API). This branch includes changes since the published SDK. The client targets [API contract 3.0.0](https://github.com/BonyanOSS/Bonyan-API/blob/main/openapi.yaml).
 
 ## Install
 
 ```bash
-npm install @bonyanoss/bonyan-api@2.0.1
+npm install @bonyanoss/bonyan-api
 ```
 
 Node.js 22.12 or later is supported. Browsers can use a bundler and standard fetch, URL and AbortController APIs. There are no runtime dependencies. The package includes ESM, CommonJS and TypeScript declarations.
@@ -57,7 +57,7 @@ await client.surah.getById(1, { headers: { 'X-Application': 'my-app' } });
 await client.health({ timeoutMs: 2000 });
 ```
 
-Cancellation stops active requests and retry delays. An already aborted signal prevents fetch. Timeouts apply per attempt; use a signal for a total deadline. Header names merge case-insensitively.
+Cancellation stops active requests and retry delays. An already aborted signal prevents fetch. Timeouts apply per attempt; use a signal for a total deadline. Header names merge case-insensitively. Set `baseUrl` to the final API URL. Fetch rejects redirects so custom headers stay with the configured service.
 
 ## Resources
 
@@ -101,13 +101,13 @@ Search uses normalized Arabic substrings. No match returns HTTP 404 through `Bon
 
 Reciter `moshaf` recordings expose `surahList`, `rewayaId` and `type`. `moshaf` selection uses a recording ID from that catalogue. Without a selector, the API prefers a covering Hafs murattal recording. Audio results include `moshafId`, `rewayaId` and `apiName` after HEAD verification. Subsequent playback can still fail.
 
-Tafsir supports `muyassar` and `saadi`. Returned `edition` stays the public ID across sources. Prayer methods are `1, 2, 3, 4, 5, 9, 10, 11`, default `4`. Seven timings use `HH:mm` in `timezone`, default `UTC`. The local fallback needs coordinates and preserves date, method and timezone; city-only requests need a provider. Prayer `hijri` is optional.
+Tafsir supports `muyassar` and `saadi`. Returned `edition` stays the public ID across sources. Prayer methods are `1, 2, 3, 4, 5, 9, 10, 11`, default `4`. Seven timings use `HH:mm` in `timezone`, default `UTC`. The local fallback needs coordinates and preserves date, method and timezone; city-only requests need a provider. If you omit `date`, the API uses today in the requested time zone. Older servers may omit `hijri`.
 
 Hijri results include `calendar: 'islamic-umalqura'`, with Aladhan or local Intl provenance. Hadith numbering can have gaps. `available` counts stored narrations, not the maximum lookup number; ranges can return fewer items than requested.
 
 ## Validation and errors
 
-Inputs reject with `ValidationError` before transport: surah `1..114`, global verse `1..6236`, verse within surah `1..286`, bounded coordinates, supported tafsir/prayer settings, real Gregorian dates and bounded Hijri dates. The server handles nonexistent verses within valid bounds. Search limits are `1..500` for ayat and `1..200` for azkar. Inclusive hadith ranges allow 300 requested numbers, including defaulted bounds. Defaults are `from=1`, `to=from+29`.
+Inputs reject with `ValidationError` before transport: surah `1..114`, global verse `1..6236`, verse within the selected surah, bounded coordinates, supported tafsir/prayer settings, real Gregorian dates and bounded Hijri dates. For example, `getBySurah(1, 8)` fails locally because Al-Fatihah has seven verses. Search limits are `1..500` for ayat and `1..200` for azkar. Inclusive hadith ranges allow 300 requested numbers, including defaulted bounds. Defaults are `from=1`, `to=from+29`.
 
 ```ts
 import { BonyanApiError, BonyanRequestError, ValidationError } from '@bonyanoss/bonyan-api';
@@ -122,7 +122,7 @@ try {
 }
 ```
 
-`BonyanApiError` also exposes `statusText`, `retryAfterMs` and `body`. Type guards are `isBonyanApiError`, `isBonyanRequestError` and `isValidationError`. Proxy responses may omit API metadata. Malformed success envelopes and search counts reject with `BonyanRequestError`. Other response fields are described by TypeScript and are not exhaustively validated at runtime.
+`BonyanApiError` also exposes `statusText`, `retryAfterMs` and `body`. Type guards are `isBonyanApiError`, `isBonyanRequestError` and `isValidationError`. Proxy responses may omit API metadata. Malformed success envelopes, missing list arrays and inconsistent search counts reject with `BonyanRequestError`. Other response fields are described by TypeScript and are not exhaustively validated at runtime.
 
 HTTP 429, HTTP 5xx and transport failures are retried. Default `retry: 3` allows four attempts. Valid `Retry-After` overrides exponential backoff (`100 * 2^attempt` milliseconds plus `0..99` milliseconds of jitter). Caller cancellation is never retried. `retry: 0` disables retries.
 
